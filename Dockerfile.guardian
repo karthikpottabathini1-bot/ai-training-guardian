@@ -1,0 +1,28 @@
+# Guardian Sidecar — Monitor & Audit
+# This container watches the training container and maintains the
+# tamper-proof audit log. It has external network access for alerts.
+
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    iproute2 \
+    procps \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    psutil \
+    aiohttp \
+    docker \
+    pynvml \
+    watchdog
+
+COPY guardian/ /opt/guardian/
+
+RUN mkdir -p /var/log/guardian /var/run/guardian \
+    && chmod 700 /var/log/guardian
+
+WORKDIR /opt/guardian
+
+EXPOSE 8443
+
+CMD ["python", "-m", "guardian.monitor"]

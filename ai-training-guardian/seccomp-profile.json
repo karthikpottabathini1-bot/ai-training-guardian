@@ -1,0 +1,104 @@
+{
+  "defaultAction": "SCMP_ACT_ERRNO",
+  "defaultErrnoRet": 1,
+  "comment": "AI Training Guardian — restricted syscall profile. Allows only what training needs, blocks everything else.",
+  "syscalls": [
+    {
+      "names": [
+        "read", "write", "open", "close", "stat", "fstat", "lstat",
+        "poll", "lseek", "mmap", "mprotect", "munmap", "brk",
+        "ioctl", "access", "pipe", "select", "sched_yield",
+        "mremap", "msync", "madvise", "shmget", "shmat", "shmctl",
+        "dup", "dup2", "pause", "nanosleep", "getitimer", "alarm",
+        "setitimer", "getpid", "sendfile", "socket", "connect",
+        "accept", "sendto", "recvfrom", "sendmsg", "recvmsg",
+        "shutdown", "bind", "listen", "getsockname", "getpeername",
+        "socketpair", "setsockopt", "getsockopt",
+        "clone", "fork", "vfork", "execve",
+        "exit", "wait4", "kill", "uname",
+        "fcntl", "flock", "fsync", "fdatasync", "truncate", "ftruncate",
+        "getdents", "getcwd", "chdir", "rename", "mkdir", "rmdir",
+        "creat", "link", "unlink", "readlink", "chmod", "fchmod",
+        "chown", "fchown", "umask", "gettimeofday", "getrlimit",
+        "getrusage", "sysinfo", "times", "getuid", "getgid",
+        "geteuid", "getegid", "getppid", "getpgrp", "setsid",
+        "setpgid", "getgroups", "setgroups",
+        "sigaction", "sigprocmask", "sigreturn",
+        "rt_sigaction", "rt_sigprocmask", "rt_sigreturn",
+        "rt_sigsuspend", "rt_sigpending", "rt_sigtimedwait",
+        "rt_sigqueueinfo",
+        "pread64", "pwrite64", "readv", "writev",
+        "arch_prctl", "set_tid_address", "set_robust_list",
+        "get_robust_list", "futex",
+        "sched_getaffinity", "sched_setaffinity",
+        "sched_getscheduler", "sched_setscheduler",
+        "sched_getparam", "sched_setparam",
+        "clock_gettime", "clock_getres", "clock_nanosleep",
+        "exit_group", "epoll_wait", "epoll_ctl", "epoll_create1",
+        "tgkill", "openat", "mkdirat", "newfstatat", "unlinkat",
+        "renameat", "readlinkat", "fchmodat", "faccessat",
+        "pselect6", "ppoll", "splice", "tee",
+        "getrandom", "memfd_create", "copy_file_range",
+        "statx", "rseq", "close_range",
+        "openat2", "faccessat2",
+        "preadv2", "pwritev2",
+        "io_uring_setup", "io_uring_enter", "io_uring_register",
+        "clone3", "pipe2", "eventfd2", "signalfd4", "timerfd_create",
+        "timerfd_settime", "timerfd_gettime", "accept4",
+        "epoll_create", "epoll_pwait", "epoll_pwait2",
+        "prctl", "setrlimit", "prlimit64",
+        "mlock", "munlock", "mlockall", "munlockall",
+        "shmdt"
+      ],
+      "action": "SCMP_ACT_ALLOW"
+    },
+    {
+      "comment": "Block ptrace — prevents process inspection/injection",
+      "names": ["ptrace"],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "comment": "Block mount/umount — prevents filesystem manipulation",
+      "names": ["mount", "umount2", "pivot_root"],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "comment": "Block module loading — prevents kernel manipulation",
+      "names": ["init_module", "finit_module", "delete_module"],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "comment": "Block reboot/shutdown",
+      "names": ["reboot"],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "comment": "Block keyctl — prevents keyring manipulation",
+      "names": ["keyctl", "add_key", "request_key"],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "comment": "Block namespace manipulation — prevents container escape",
+      "names": ["unshare", "setns"],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "comment": "Block BPF — prevents eBPF program loading",
+      "names": ["bpf", "perf_event_open"],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    },
+    {
+      "comment": "Block userfaultfd — prevents certain VM escape techniques",
+      "names": ["userfaultfd"],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1
+    }
+  ]
+}

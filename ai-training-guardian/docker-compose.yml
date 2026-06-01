@@ -1,0 +1,97 @@
+version: "3.8"
+
+# AI Training Guardian — Infrastructure Architecture
+#
+# Two containers, fully isolated:
+#   1. training  — runs the AI model. Locked down: no external network,
+#                  restricted syscalls, capped resources. Can only talk
+#                  to the guardian via a Unix socket.
+#   2. guardian  — sidecar monitor. Watches everything the training
+#                  container does. Maintains tamper-proof audit log.
+#                  Has sole external access (for alerts/dashboard).
+
+services:
+
+  # ── Training Container ────────────────────────────────────────────
+  # The AI trains here. It has GPUs and data but ZERO external network.
+  training:
+    build:
+      context: .
+      dockerfile: Dockerfile.training
+    security_opt:
+      - no-new-privileges:true            # cannot escalate privileges
+      - seccomp:seccomp-profile.json      # restricted system calls
+    cap_drop:
+      - ALL                               # drop every Linux capability
+    read_only: false
+    networks:
+      - isolated                          # internal-only network
+    volumes:
+      - guardian-sock:/var/run/guardian    # Unix socket to sidecar
+      - training-data:/data:ro            # training data (read-only)
+      - model-output:/output              # model checkpoints (write)
+    deploy:
+      resources:
+        limits:
+          cpus: "16"
+          memory: 128G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - GUARDIAN_SOCKET=/var/run/guardian/guardian.sock
+      - NVIDIA_VISIBLE_DEVICES=all
+    dns: []                               # no DNS — cannot resolve hostnames
+    extra_hosts: []                        # no host mappings
+
+  # ── Guardian Sidecar ──────────────────────────────────────────────
+  # Monitors the training container. Maintains audit log.
+  # This is the ONLY container with external network access.
+  guardian:
+    build:
+      context: .
+      dockerfile: Dockerfile.guardian
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN                         # needed to inspect training network
+    networks:
+      - isolated                          # can see training container
+      - external                          # can reach outside (alerts only)
+    volumes:
+      - guardian-sock:/var/run/guardian    # Unix socket from training
+      - audit-logs:/var/log/guardian       # tamper-proof audit storage
+      - /var/run/docker.sock:/var/run/docker.sock:ro  # monitor training container
+    ports:
+      - "${GUARDIAN_PORT:-8443}:8443"      # dashboard / API
+    environment:
+      - GUARDIAN_SOCKET=/var/run/guardian/guardian.sock
+      - GUARDIAN_AUDIT_PATH=/var/log/guardian/audit.chain
+      - GUARDIAN_AUTO_KILL=${GUARDIAN_AUTO_KILL:-true}
+      - GUARDIAN_ALERT_WEBHOOK=${GUARDIAN_ALERT_WEBHOOK:-}
+      - GUARDIAN_ALLOWED_ENDPOINTS=${GUARDIAN_ALLOWED_ENDPOINTS:-}
+      - GUARDIAN_GPU_ANOMALY_THRESHOLD=${GUARDIAN_GPU_ANOMALY_THRESHOLD:-15}
+      - GUARDIAN_PORTSCAN_THRESHOLD=${GUARDIAN_PORTSCAN_THRESHOLD:-3}
+      - GUARDIAN_CHAIN_VERIFY_INTERVAL=${GUARDIAN_CHAIN_VERIFY_INTERVAL:-300}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8443/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  isolated:
+    internal: true     # ← THIS IS THE KEY: no external gateway
+    driver: bridge
+  external:
+    driver: bridge
+
+volumes:
+  guardian-sock:        # shared Unix socket
+  audit-logs:           # append-only audit storage
+  training-data:        # mount your training data here
+  model-output:         # model checkpoints
