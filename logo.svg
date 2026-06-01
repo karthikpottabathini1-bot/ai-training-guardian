@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded square background -->
+  <rect x="32" y="32" width="448" height="448" rx="96" fill="url(#bg)"/>
+
+  <!-- Hexagonal shield outline -->
+  <path d="M256 96L384 170v128L256 416 128 298V170L256 96z"
+        fill="rgba(255,255,255,0.08)"
+        stroke="rgba(255,255,255,0.3)"
+        stroke-width="8"
+        stroke-linejoin="round"/>
+
+  <!-- Internal structure lines (subtle) -->
+  <path d="M256 96v160l128-74" stroke="rgba(255,255,255,0.12)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M256 256v160" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
+  <path d="M256 256L128 170" stroke="rgba(255,255,255,0.12)" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Center circle — the "eye" / monitoring core -->
+  <circle cx="256" cy="256" r="56" fill="none" stroke="#fff" stroke-width="10"/>
+
+  <!-- Crosshair / monitoring reticle -->
+  <path d="M256 192v-24M256 320v24M192 256h-24M320 256h24"
+        stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Center dot -->
+  <circle cx="256" cy="256" r="10" fill="#fff"/>
+
+  <!-- Corner notch accents -->
+  <path d="M256 96l24 14M256 96l-24 14" stroke="rgba(255,255,255,0.5)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M384 170l-4 26M128 170l4 26" stroke="rgba(255,255,255,0.5)" stroke-width="6" stroke-linecap="round"/>
+</svg>
